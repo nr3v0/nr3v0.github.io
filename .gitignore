@@ -7,3 +7,15 @@ vendor/
 bin/
 ocp/
 .zsh_history
+# Written by `make build`; GitHub Pages pins its own gem versions.
+Gemfile.lock
+.*_history
+.env
+.env-*
+*.env
+!*.env.example
+.claude/settings.local.json
+# Working notes for agents; kept out of this public repo (F6). The owner
+# wants them in git somewhere else later.
+HANDOFF.md
+FINDINGS.md

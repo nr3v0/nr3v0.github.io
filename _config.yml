@@ -17,6 +17,10 @@ markdown: kramdown
 kramdown:
   input: GFM
   hard_wrap: false
+  # Leave code to highlight.js (loaded by the layout). With rouge on too, each
+  # block was coloured twice and highlight.js guessed the language (F4).
+  syntax_highlighter_opts:
+    disable: true
 
 # New posts get Blogger-style URLs, matching the migrated ones.
 permalink: /:year/:month/:title.html
@@ -36,3 +40,8 @@ exclude:
   - bin
   - ocp
   - .zsh_history
+  - Makefile
+  - scripts
+  - HANDOFF.md
+  - FINDINGS.md
+  - TODO.md
