@@ -34,7 +34,11 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
+  <script>
+    // Colour only blocks whose fence names a language; leave the rest plain
+    // instead of letting highlight.js guess (F4).
+    document.querySelectorAll('pre code[class*="language-"]').forEach(function (el) { hljs.highlightElement(el); });
+  </script>
   <script src="{{ '/assets/js/search.js' | relative_url }}" defer></script>
 </body>
 </html>

@@ -32,16 +32,61 @@ published.
 
 ## Previewing locally
 
-With Ruby development headers installed:
+`make help` lists the targets. They run Jekyll in a Ruby container with the
+same gems GitHub Pages uses, so nothing needs installing besides podman.
 
 ```sh
-bundle install
-bundle exec jekyll serve --drafts   # http://localhost:4000
+make build   # build into _site/ the way GitHub Pages does: no drafts, no future-dated posts
+make serve   # http://localhost:4000, drafts included (PORT=4001 for another port)
+make clean   # remove _site/ and the gem cache volume
 ```
 
-Or without installing Ruby:
+A post dated later than the moment of the build is left out, by `make build`
+and by GitHub Pages alike. If a new post does not show up, check its `date`.
 
-```sh
-podman run --rm -it -p 4000:4000 -v "$PWD":/src:Z -w /src docker.io/library/ruby:3.3 \
-  bash -c 'bundle install && bundle exec jekyll serve --host 0.0.0.0 --drafts'
-```
+With Ruby and its development headers installed, the same works without a
+container: `bundle install`, then `bundle exec jekyll serve --drafts`.
+
+## Importing a post written in another repo
+
+Some posts are written next to the work they describe and copied here to be
+published. The copy is repeatable, so the other repo stays the place to edit:
+
+1. Create the post file with its front matter only (title, date, tags).
+2. Fill or refresh the body:
+
+   ```sh
+   make import-post SRC=/path/to/post.md POST=_posts/YYYY-MM-DD-short-slug.md
+   ```
+
+   The front matter is kept. The source's leading `# Title` line and a date
+   line such as `*December 2026*` under it are dropped, because the layout
+   prints both. The rest is copied unchanged.
+3. `make build`, then read the page in `_site/` before committing.
+
+`import-post` stops if the source contains `{{` or `{%`: Jekyll would treat
+them as Liquid. Wrap such text in `{% raw %}` and `{% endraw %}` in the source.
+
+It also stops if a line inside running text begins with a number and a period,
+for example a sentence wrapped so that `20. ` comes first on a line. Markdown
+reads that as the start of a numbered list and the page shows `1.` in its
+place. Re-wrap the line in the source. A real list item is numbered 1 or one
+more than the item before it, and passes.
+
+`make import-post ... FORCE=1` imports such a source anyway and prints the
+lines as a warning. That is for looking at a draft while the source is still
+being written. Do not publish a forced import: import again without `FORCE`
+once the source is fixed.
+
+When a post stops being written elsewhere and is edited here instead, add
+`edited_here: true` to its front matter. `import-post` then refuses it, so an
+old source cannot overwrite the newer text. For posts edited here,
+`make check-posts` runs the same numbered-line check over `_posts/` and
+`_drafts/`.
+
+## Code blocks
+
+Code is coloured by highlight.js in the browser, and only when the fence names
+a language (` ```sh `, ` ```yaml `, ` ```text ` for none). kramdown's own
+highlighter is switched off in `_config.yml`; with both on, every block was
+coloured twice.
