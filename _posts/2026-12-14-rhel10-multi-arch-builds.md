@@ -13,9 +13,9 @@ podman build --platform linux/arm64,linux/amd64 \
 podman manifest push --all quay.example.com/me/multi-arch-test
 ```
 
-The guide is [Building multi-architecture images](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/building_running_and_managing_containers/building-multi-architecture-images),
-section 4.9 of *Building, running, and managing containers* for RHEL 10. Its
-only prerequisite is the `container-tools` package. What it leaves out is that
+The guide is [Build multi-architecture images](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/deploy-build_multi_architecture_images)
+in the RHEL 10 documentation. Its only prerequisite is the `container-tools`
+package. What it leaves out is that
 on an amd64 host the arm64 half cannot run a single `RUN` step until the kernel
 has an arm64 emulator registered. RHEL 10 does not ship one, and the obvious
 way of adding one collides with SELinux. This post is what it took to get
@@ -218,7 +218,12 @@ confined. I have built and pushed my first two-architecture images this way.
 - **None of this is supported by Red Hat.** RHEL ships no user-mode
   emulator, so both routes above rely on community builds. That is fine for
   a homelab or for test builds, not for images you have to stand behind.
-- **For more than a homelab,** build each architecture natively, on arm64
-  nodes in a multi-arch OpenShift cluster or in a Tekton or Konflux pipeline
-  with a builder per architecture, and join the results with
-  `podman manifest`. That avoids emulation altogether.
+- **For more than a homelab,** build each architecture natively. The
+  supported way on RHEL itself is `podman farm build`: point it at a farm of
+  machines of different architectures, each running a Podman socket, and it
+  builds the image on every one and joins the results in one manifest list.
+  The [RHEL 10.0 release notes](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/whats_new-rhel_10_0_new_features_and_enhancements_containers)
+  list it as fully supported and faster than `podman build --platform`.
+  Beyond Podman, arm64 nodes in a multi-arch OpenShift cluster or a
+  Tekton or Konflux pipeline with a builder per architecture do the same,
+  joined with `podman manifest`. All of these avoid emulation.
