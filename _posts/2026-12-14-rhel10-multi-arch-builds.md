@@ -75,6 +75,10 @@ To watch for denials while you build:
 sudo ausearch -m avc -ts recent -i
 ```
 
+Run that before you reach for `setenforce 0`. Permissive mode makes the
+segfault go away, but it does so by switching off the protection for every
+container on the host, and it hides which file was the problem.
+
 ## The fix: a host-side emulator, registered with the `F` flag
 
 Put the static emulator on the host, where it gets an ordinary `bin_t` label,
@@ -211,5 +215,10 @@ confined. I have built and pushed my first two-architecture images this way.
   whose output does not depend on the architecture in a
   `FROM --platform=$BUILDPLATFORM` stage, so they run natively, and keep only
   package installs in the per-architecture stage.
-- **For more than a homelab,** native arm64 builders joined with
-  `podman manifest` avoid emulation altogether.
+- **None of this is supported by Red Hat.** RHEL ships no user-mode
+  emulator, so both routes above rely on community builds. That is fine for
+  a homelab or for test builds, not for images you have to stand behind.
+- **For more than a homelab,** build each architecture natively, on arm64
+  nodes in a multi-arch OpenShift cluster or in a Tekton or Konflux pipeline
+  with a builder per architecture, and join the results with
+  `podman manifest`. That avoids emulation altogether.
